@@ -193,14 +193,17 @@ Gating to keep straight when editing:
 - `permissions: contents: read` is workflow-wide; only `release` elevates
   to `contents: write`.
 
-Unlike its five siblings, this repo carries GitHub **rulesets** (verified
-2026-07-26): "Protect main" on the default branch requires status checks
+Alone in the fleet, this repo's `main` ruleset requires status checks
+(verified 2026-12-04): "Protect main" on the default branch requires the
+three frontend builds
 and blocks force-push and deletion, and "Protect release tags" blocks
 force-push and deletion on `v*`. The `main` ruleset has a user bypass actor
 set to `always`, so a direct push reports `Bypassed rule violations ... 3 of
 3 required status checks are expected` and **lands without those checks
 having run**. Check a real CI run after pushing; the push's own success is
-not evidence.
+not evidence. A documentation-only push starts no run at all
+(`paths-ignore`), so there is nothing to check after one. PRs merge by
+squash (CONTRIBUTING.md); merge commits are disabled.
 
 ## Reading map — load on demand, not preemptively
 - Mapping a calculator output to its underlying equation, source, or unit
