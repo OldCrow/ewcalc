@@ -18,64 +18,17 @@ The steps below are ewcalc's own additions, not a replacement for it.
 unset LDFLAGS CPPFLAGS CC CXX
 ```
 
-The `scripts/build-macos.sh` script does this automatically; only needed if invoking CMake directly.
+`scripts/build-macos.sh` does this automatically; run it yourself only when invoking CMake directly.
 
 ## Build Commands
 
-The default CMake build produces `libew`, `ewpresenter`, and the test suite. To include a platform GUI target, set `EWCALC_BUILD_FRONTEND=ON` or use the platform build scripts instead (see Platform-Specific Notes).
-
-### Build (core libs + presenter harness)
-```bash
-# macOS/Linux
-cmake --preset release
-cmake --build build --parallel
-```
-```powershell
-# Windows (multi-config generator: build type set at build time).
-# Do not pin -G: CMake auto-selects the newest installed Visual Studio.
-# scripts/build-windows.ps1 and CI both configure unpinned; a hard-coded
-# "Visual Studio 17 2022" survives an in-place upgrade to VS 2026 as an
-# empty husk and still resolves to it.
-cmake --preset release
-cmake --build build --config Release --parallel
-```
-Manual alternative (no preset): `cmake -B build -DCMAKE_BUILD_TYPE=Release` (macOS/Linux) or
-`cmake -B build` (Windows).
-
-### Run all tests
-```
-ctest --test-dir build -C Release --output-on-failure
-```
-
-### Run a single test binary
-Each test file compiles to its own executable under `build/bin/tests/`:
-```
-build/bin/tests/test_propagation
-build/bin/tests/test_receiver
-# etc.
-```
-
-### Run the presenter smoke harness
-```
-build/bin/ewpresenter_harness
-```
-
-### Platform frontend builds
-```bash
-bash scripts/build-macos.sh [--config Debug|Release] [--package]
-bash scripts/build-linux.sh [--config Debug|Release] [--package deb|rpm|appimage]
-scripts\build-windows.ps1 [-Config Release]
-```
-
-### CMake options
-- `EWCALC_BUILD_TESTS` (default `ON`) — enables the test suite. The platform build scripts pass `-DEWCALC_BUILD_TESTS=OFF` for speed; re-enable for test runs.
-- `EWCALC_BUILD_FRONTEND` (default `OFF`) — registers the `ewcalc_frontend` convenience target. On Windows it drives MSBuild; on macOS it configures and builds the standalone Xcode frontend project with ad-hoc signing (signed/packaged builds stay with `scripts/build-macos.sh`); on Linux it is informational only — the Qt6 frontend builds via `scripts/build-linux.sh`. The `frontend` preset (below) sets it `ON` in its own binary dir.
+Build and test with the presets in `CMakePresets.json` (`cmake --preset release`, then `cmake --build build`; on Windows add `--config Release`) and `ctest`. Platform frontends build through `scripts/build-{macos,linux,windows}`; options are in each script's header. Commands per platform: README.md "Building" and CONTRIBUTING.md "Running tests".
 
 ### CMake standard
 
 Full rules: [CMake House Style](https://github.com/OldCrow/standards/blob/main/CMAKE-HOUSE-STYLE.md)
-in the fleet standards repo; this section is self-sufficient for this repo. ewcalc deviations
-(app, not a library — subprojects are never embedded elsewhere):
+in the fleet standards repo. ewcalc deviations (app, not a library —
+subprojects are never embedded elsewhere):
 - Unconditional `-Werror` on ewcalc's own targets (no `PROJECT_IS_TOP_LEVEL`
   gate needed — there is no embedding consumer).
 - Directory-scope coverage flags before `add_subdirectory` for
@@ -83,21 +36,20 @@ in the fleet standards repo; this section is self-sufficient for this repo. ewca
   per-target build config.
 - No `install()` — platform scripts (`scripts/build-*.sh`/`.ps1`) own
   packaging (`.dmg`/`.deb`/`.rpm`/AppImage/`.msix`), not CMake.
-- Presets (`CMakePresets.json`, schema 6, min CMake 3.25): `release` →
-  `build/`, `debug` → `build-debug/`, `rel-with-debug` →
-  `build-relwithdebinfo/`, plus the `frontend` extra → `build-frontend/`
-  (Release + `EWCALC_BUILD_FRONTEND=ON`, own binaryDir so toggling the
-  frontend never leaves a sticky cache variable in `build/`). No `generator`
-  field in any preset, and no local generator pin on Windows either — that is
-  the fleet rule, not an ewcalc deviation; see
+- No `generator` field in any preset, and no `-G` pin on Windows — that is the
+  fleet rule, not an ewcalc deviation; see
   [Windows Toolchain](https://github.com/OldCrow/standards/blob/main/WINDOWS-TOOLCHAIN.md)
-  §3. The WinUI 3 frontend is built by MSBuild against its own `.sln`, so it
-  never depends on which CMake generator is selected.
+  §3. A hard-coded "Visual Studio 17 2022" survives an in-place upgrade to
+  VS 2026 as an empty husk and still resolves to it. The WinUI 3 frontend is
+  built by MSBuild against its own `.sln`, so it never depends on which CMake
+  generator is selected.
+- `frontend` preset: own binaryDir (`build-frontend/`), so toggling
+  `EWCALC_BUILD_FRONTEND` never leaves a sticky cache variable in `build/`.
 
 ## Platform-Specific Notes
 
-- **macOS:** Xcode (with Swift and SwiftUI support) from the Mac App Store. Minimum deployment target: macOS 13.0. For the core libs and tests only (no GUI), Xcode Command Line Tools (`xcode-select --install`) are sufficient.
-- **Linux:** Qt6 base development libraries **plus Qt SVG** (`apt install qt6-base-dev libqt6svg6` on Debian/Ubuntu, or equivalent). Qt SVG is a separate package that `qt6-base-dev` does not pull in, and the sidebar needs it at *runtime*: nav icons come from `QIcon::fromTheme`, current GNOME themes (Adwaita 46+, Yaru) carry most of those names only as SVG, and without the SVG iconengine `fromTheme` fails silently — the icons are simply absent, with no error. On a minimal aqtinstall setup it is the separate `qtsvg` *archive* (`--archives qtsvg`), not a `-m` module. A C++20 compiler (GCC ≥ 12 or Clang ≥ 14) and CMake ≥ 3.25 are also required. The Qt6 frontend is feature-complete for the current calculator set.
+- **macOS:** Xcode (with Swift and SwiftUI support). Minimum deployment target: macOS 13.0. Xcode Command Line Tools suffice for the core libs and tests (no GUI).
+- **Linux:** Qt6 base development libraries **plus Qt SVG** (`libqt6svg6` on Debian/Ubuntu). `qt6-base-dev` does not pull Qt SVG in, and without it the sidebar icons vanish silently at runtime, with no error. Install details: `frontend/linux/README.md`. GCC ≥ 12 or Clang ≥ 14.
 - **Windows:** toolchain floor, install routes, and the CMake version floor
   are in [WINDOWS-TOOLCHAIN.md §1](https://github.com/OldCrow/standards/blob/main/WINDOWS-TOOLCHAIN.md#1-one-time-setup). ewcalc additionally
   needs the **Windows App SDK workload** for WinUI 3, which the standard does
@@ -105,19 +57,12 @@ in the fleet standards repo; this section is self-sufficient for this repo. ewca
 
 ### Windows toolchain setup
 
-The MSVC environment itself — one-time setup, Smart App Control, per-session
-`vcvars64` activation, and the CMake version floor — follows
+The MSVC environment (one-time setup, Smart App Control, per-session `vcvars64`
+activation) follows
 [WINDOWS-TOOLCHAIN.md](https://github.com/OldCrow/standards/blob/main/WINDOWS-TOOLCHAIN.md).
-ewcalc additionally needs the Windows App SDK workload for WinUI 3, noted under
-prerequisites above.
-
-`scripts/build-windows.ps1` and the CMake `EWCALC_BUILD_FRONTEND` target locate
-MSBuild themselves via `scripts/find-msbuild.ps1` — vswhere first, falling back
-to a filesystem scan of the standard VS install roots — so they work across VS
-versions and editions with no per-machine configuration. A stale `vswhere.exe`
-can silently report no installations after an in-place VS upgrade; the fallback
-covers that here, and a Visual Studio Installer repair ("More" → "Repair") fixes
-vswhere itself for tools outside this repo.
+`scripts/find-msbuild.ps1` locates MSBuild for the build script and the CMake
+frontend target; its header explains the vswhere fallback. A stale `vswhere.exe`
+fix is in `frontend/windows/ewcalc-winui/README.md` "Build order".
 
 ## Architecture
 
@@ -134,9 +79,7 @@ libew                            ← pure calculation library (no UI, no externa
 ```
 
 `bridge` is optional: only the macOS Swift frontend consumes it (Swift cannot
-import C++ directly) — Linux and Windows link `ewpresenter` directly. `libew`
-is header-only; both `libew` and `ewpresenter` compile to static libs
-(`build/lib/`) that platform frontends link against.
+import C++ directly) — Linux and Windows link `ewpresenter` directly.
 
 Header layout, the per-presenter validate/recompute/callback pattern, why
 `bridge` exists, and the test framework's macros: `docs/ARCHITECTURE.md`.
@@ -146,13 +89,9 @@ Header layout, the per-presenter validate/recompute/callback pattern, why
 The conventions below are scoped per target — the frontends are Swift, C#, and Qt6/C++ respectively, and only the Core rules apply repo-wide.
 
 ### Core (libew / ewpresenter / bridge)
-- C++20, `-Wall -Wextra -Wpedantic -Werror` (GCC/Clang) or `/W4 /WX /permissive-` (MSVC).
-- `#pragma once` throughout.
-- No external dependencies in `libew` or `ewpresenter`.
-- All quantity types from `libew::units` — never use bare `double` for RF quantities in these layers.
-- Static analysis: `scripts/lint-cpp.sh` runs clang-tidy (rules in `.clang-tidy`, repo root) and cppcheck against `libew/`, `ewpresenter/`, and `bridge/`. Mirrors the `static-analysis` CI job — run it locally before pushing.
-- Formatting: no automatic formatter. The C++ is hand-aligned on purpose (tag structs, member blocks, field-by-field mappings, data tables), and clang-format flattens that alignment; it was trialled and rejected on 2026-11-11 (numbers in `.pre-commit-config.yaml`). Keep the alignment of the code around your change.
-- Pre-commit: `.pre-commit-config.yaml` runs whitespace, EOF, line-ending (LF; Windows-owned `.sln`/`.vcxproj`/`.csproj`/`.ps1` etc. stay CRLF per `.gitattributes`), YAML/JSON, merge-conflict, case-conflict, and large-file hooks. Enable locally with `python -m pre_commit install`. The `precommit` CI job runs the same config on all files.
+- Language, warning flags, `#pragma once`, no external dependencies, and `libew::units` types for every RF quantity: CONTRIBUTING.md "Code style".
+- Formatting: no automatic formatter. The C++ is hand-aligned on purpose (tag structs, member blocks, field-by-field mappings, data tables), and clang-format flattens that alignment (rejected after a trial; numbers in `.pre-commit-config.yaml`). Keep the alignment of the code around your change.
+- Run `scripts/lint-cpp.sh` and `python -m pre_commit install` locally; they mirror the `static-analysis` and `precommit` CI jobs.
 
 ### Frontends
 
@@ -168,42 +107,26 @@ Fleet-wide workflow rules (runner budget, bounded parallelism, ISA hazards on
 hosted runners, action pinning):
 [CI House Style](https://github.com/OldCrow/standards/blob/main/CI-HOUSE-STYLE.md).
 
-Three workflows: `ci.yml`, `codeql.yml`, and `lint-workflows.yml`
-(actionlint + zizmor at `--min-severity medium`, on workflow-file changes
-only).
-
-`ci.yml` runs one job per frontend — Windows/WinUI 3, macOS/SwiftUI on
-Apple Silicon, Linux/Qt6 — plus sanitizers (ASan/UBSan), static analysis
-(clang-tidy + cppcheck), Doxygen docs, coverage, and `precommit` (all
-pre-commit hooks on all files). The frontend jobs each
-own their platform's packaging: MSIX, signed+notarized DMG, AppImage, and
-.deb, each with a build-provenance attestation.
-
-Gating to keep straight when editing:
-
-- **Packaging, signing, and attestation steps are gated on tag refs**, and
-  `release` additionally needs all three frontend builds. A push or PR
-  builds and tests only. This is a deliberate trade against the
-  runner-budget rule — packaging regressions surface at release time, and
-  `workflow_dispatch` is the escape hatch for testing them early.
-- The weekly `schedule` canary catches drift with no code change to
-  trigger it (runner images, Qt and WinAppSDK NuGet updates). Because
-  packaging is tag-gated, scheduled runs re-validate build+test and never
-  publish or sign.
-- `permissions: contents: read` is workflow-wide; only `release` elevates
-  to `contents: write`.
+Workflow structure, jobs, and permissions: `.github/workflows/`. One gating
+rule to keep straight when editing: **packaging, signing, and attestation
+steps are gated on tag refs**, and `release` additionally needs all three
+frontend builds. A push or PR builds and tests only. This is a deliberate
+trade against the runner-budget rule — packaging regressions surface at
+release time, and `workflow_dispatch` is the escape hatch for testing them
+early.
 
 Alone in the fleet, this repo's `main` ruleset requires status checks
 (verified 2026-12-04): "Protect main" on the default branch requires the
-three frontend builds
-and blocks force-push and deletion, and "Protect release tags" blocks
-force-push and deletion on `v*`. The `main` ruleset has a user bypass actor
+three frontend builds and blocks force-push and deletion, and "Protect
+release tags" blocks update and deletion on `v*`. A separate ruleset
+requires verified signatures on `main`, with no bypass. The "Protect main"
+ruleset has a user bypass actor
 set to `always`, so a direct push reports `Bypassed rule violations ... 3 of
 3 required status checks are expected` and **lands without those checks
 having run**. Check a real CI run after pushing; the push's own success is
 not evidence. A documentation-only push starts no run at all
 (`paths-ignore`), so there is nothing to check after one. PRs merge by
-squash (CONTRIBUTING.md); merge commits are disabled.
+squash (CONTRIBUTING.md); merge commits and rebase-merge are disabled.
 
 ## Reading map — load on demand, not preemptively
 - Mapping a calculator output to its underlying equation, source, or unit

@@ -48,6 +48,15 @@ Prerequisites:
 sudo apt-get install build-essential cmake ninja-build qt6-base-dev libgl-dev libopengl0
 ```
 
+Also install Qt SVG (`libqt6svg6` on Debian/Ubuntu, or equivalent). It is a
+separate package that `qt6-base-dev` does not pull in, and the sidebar needs it
+at *runtime*: nav icons come from `QIcon::fromTheme`, current GNOME themes
+(Adwaita 46+, Yaru) carry most of those names only as SVG, and without the SVG
+iconengine `fromTheme` fails silently — the icons are simply absent, with no
+error. On a minimal aqtinstall setup it is the separate `qtsvg` *archive*
+(`--archives qtsvg`), not a `-m` module. The compiler floor is GCC ≥ 12 or
+Clang ≥ 14, with CMake ≥ 3.25.
+
 For a local dev build:
 
 ```

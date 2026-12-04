@@ -64,6 +64,13 @@ This produces `build\lib\Release\libew.lib` and `build\lib\Release\ewpresenter.l
 VS 18 2026, with the "Desktop development with C++" and ".NET desktop
 development" workloads, plus the Windows App SDK extension).
 
+`scripts/build-windows.ps1` and the CMake `EWCALC_BUILD_FRONTEND` target find
+MSBuild through `scripts/find-msbuild.ps1` (vswhere first, then a filesystem
+scan), so no per-machine configuration is needed. A stale `vswhere.exe` can
+report no installations after an in-place VS upgrade; the scan covers that
+case here, and a Visual Studio Installer repair ("More" → "Repair") fixes
+vswhere itself for tools outside this repo.
+
 **Step 3 — Set configuration to `Release | x64` and build the solution.**
 VS builds `ewpresenter.net` first (it links against the .lib files from Step 1),
 then builds `ewcalc-winui` which references the resulting assembly.
