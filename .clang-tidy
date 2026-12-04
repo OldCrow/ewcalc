@@ -38,7 +38,7 @@
 # surfaces.
 #
 # 3. portability-avoid-pragma-once
-# Conflicts with the project convention (AGENTS.md) of using #pragma once
+# Conflicts with the project convention (CONTRIBUTING.md) of using #pragma once
 # throughout for all headers.
 Checks: >
   clang-diagnostic-*,

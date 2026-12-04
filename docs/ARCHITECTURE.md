@@ -14,7 +14,7 @@ Both `libew` and `ewpresenter` compile to static libs (`build/lib/`). Platform f
 
 ## libew
 
-Header-only public API lives under `libew/include/libew/`. Each domain has its own subdirectory:
+`libew` is a static library: the public API headers live under `libew/include/libew/` and the implementations under `libew/src/`. Each domain has its own subdirectory:
 
 - `core/units.h` — strong-type wrappers (`Dbm`, `Db`, `Km`, `Mhz`, …) with compile-enforced arithmetic rules (e.g. `Dbm + Dbm` is a compile error). User-defined literals (`30.0_dBm`, `100.0_MHz`, etc.) are in `libew::units::literals`. Always use these types in `libew` and `ewpresenter` code.
 - `core/constants.h` — physical constants.
