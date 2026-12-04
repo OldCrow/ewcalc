@@ -1,7 +1,7 @@
 # .editorconfig
 # The [*.cs] section below governs the WinUI C# frontend
 # (frontend/windows/ewcalc-winui/ewcalc-winui/) — see issue #44 and
-# AGENTS.md's Windows Frontend conventions. Analyzers are enabled via
+# the Windows frontend notes in docs/ARCHITECTURE.md. Analyzers are enabled via
 # EnableNETAnalyzers/AnalysisLevel in ewcalc-winui.csproj; this file adds
 # formatting conventions and a couple of severity overrides on top of that.
 root = true

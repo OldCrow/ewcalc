@@ -7,7 +7,7 @@
 # only present with a real Visual Studio C++ toolchain. Confirmed via an
 # actual failed Dependabot run (dependency_file_not_found). Matches the
 # same "can't resolve ewpresenter.net's C++/CLI types outside a full
-# solution build context" constraint AGENTS.md documents for dotnet format.
+# solution build context" constraint PLAN.md records for dotnet format.
 version: 2
 updates:
   - package-ecosystem: github-actions

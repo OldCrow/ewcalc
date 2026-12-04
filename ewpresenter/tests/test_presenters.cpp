@@ -460,7 +460,7 @@ void test_location_default_valid() {
 
 void test_location_or_validity_single_section() {
     // valid is an OR across AOA/TDOA/EEP (the sole exception among all 8
-    // presenters, documented in AGENTS.md): invalidating every section except
+    // presenters, documented in docs/ARCHITECTURE.md): invalidating every section except
     // one must still leave output().valid true, with only the invalid
     // sections' strings dashed.
     static constexpr const char* DASH = "\xe2\x80\x94";

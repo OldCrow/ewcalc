@@ -10,7 +10,7 @@ disabled_rules:
   - colon
   - comma
   # `///<` is this codebase's established Doxygen post-member comment marker
-  # (matches the C++ core's Doxygen-style comments per AGENTS.md) — SwiftLint
+  # (matches the C++ core's Doxygen-style comments per CONTRIBUTING.md) — SwiftLint
   # doesn't recognize the no-space-before-`<` convention and flags it as a
   # missing space after `//`.
   - comment_spacing
