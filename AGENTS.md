@@ -115,17 +115,19 @@ trade against the runner-budget rule — packaging regressions surface at
 release time, and `workflow_dispatch` is the escape hatch for testing them
 early.
 
-Alone in the fleet, this repo's `main` ruleset requires status checks
-(verified 2026-12-04): "Protect main" on the default branch requires the
-three frontend builds and blocks force-push and deletion, and "Protect
-release tags" blocks update and deletion on `v*`. A separate ruleset
-requires verified signatures on `main`, with no bypass. The "Protect main"
-ruleset has a user bypass actor
-set to `always`, so a direct push reports `Bypassed rule violations ... 3 of
+Alone in the fleet, this repo's `main` requires status checks (verified
+2026-12-04): "Protect main" requires the three frontend builds and nothing
+else. A second ruleset, `require-signed-commits`, requires verified
+signatures and blocks force-push and deletion on `main`, with no bypass;
+"Protect release tags" blocks update and deletion on `v*`. "Protect main"
+has a user bypass actor set to `always`, so a direct push reports
+`Bypassed rule violations ... 3 of
 3 required status checks are expected` and **lands without those checks
 having run**. Check a real CI run after pushing; the push's own success is
 not evidence. A documentation-only push starts no run at all
-(`paths-ignore`), so there is nothing to check after one. PRs merge by
+(`paths-ignore`), so there is nothing to check after one. The bypass exists
+so a minor code edit can land without the three builds: put `[skip ci]` in
+its commit message, or the push starts them anyway. PRs merge by
 squash (CONTRIBUTING.md); merge commits and rebase-merge are disabled.
 
 ## Reading map — load on demand, not preemptively
