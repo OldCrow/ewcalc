@@ -113,11 +113,13 @@ steps are gated on tag refs**, and `release` additionally needs all three
 frontend builds. A push or PR builds and tests only. This is a deliberate
 trade against the runner-budget rule — packaging regressions surface at
 release time, and `workflow_dispatch` is the escape hatch for testing them
-early.
+early. A push or PR touching only `frontend/<platform>/` (or `bridge/`, macOS)
+builds only that front end; the `changes` job decides, and any other path,
+tag, dispatch or schedule builds all three. Skip by job `if:`, never `paths:`.
 
 Alone in the fleet, this repo's `main` requires status checks (verified
 2026-12-04): "Protect main" requires the three frontend builds and nothing
-else. A second ruleset, `require-signed-commits`, requires verified
+else. A second ruleset, "Protect main (no bypass)", requires verified
 signatures and blocks force-push and deletion on `main`, with no bypass;
 "Protect release tags" blocks update and deletion on `v*`. "Protect main"
 has a user bypass actor set to `always`, so a direct push reports
