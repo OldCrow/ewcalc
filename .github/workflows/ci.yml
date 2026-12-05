@@ -26,9 +26,68 @@ concurrency:
 
 jobs:
 
+  # ── Front-end scoping ───────────────────────────────────────────────────────
+  # Decides which front-end builds a push or PR needs. A path under
+  # frontend/<platform>/ selects that platform, bridge/ selects macOS, and any
+  # other path (core, CMake, scripts, this workflow) selects all three, as do
+  # tags, workflow_dispatch, schedule, a new branch (all-zero before SHA) and a
+  # force-push. The build jobs skip with a job-level `if:`, never a
+  # workflow-level `paths:` filter: a skipped job satisfies the required
+  # checks, a job that never starts leaves them pending.
+  changes:
+    name: Detect changed front ends
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      macos:   ${{ steps.detect.outputs.macos }}
+      linux:   ${{ steps.detect.outputs.linux }}
+      windows: ${{ steps.detect.outputs.windows }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0          # the diff needs the base / before commit
+      - name: Classify changed paths
+        id: detect
+        env:
+          EVENT:   ${{ github.event_name }}
+          REF:     ${{ github.ref }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE:  ${{ github.event.before }}
+          AFTER:   ${{ github.sha }}
+        run: |
+          all() { printf 'macos=true\nlinux=true\nwindows=true\n' >> "$GITHUB_OUTPUT"; echo "Building all front ends: $1"; exit 0; }
+          case "$EVENT:$REF" in
+            pull_request:*) files=$(git diff --name-only "$PR_BASE...$PR_HEAD") || all "diff failed" ;;
+            push:refs/heads/*)
+              case "$BEFORE" in ''|*[!0]*) ;; *) all "no before commit" ;; esac
+              git merge-base --is-ancestor "$BEFORE" "$AFTER" 2>/dev/null || all "force-push or unknown before"
+              files=$(git diff --name-only "$BEFORE" "$AFTER") || all "diff failed" ;;
+            *) all "$EVENT on $REF" ;;
+          esac
+          [ -n "$files" ] || all "empty diff"
+          macos=false; linux=false; windows=false
+          while IFS= read -r f; do
+            case "$f" in
+              *.md|docs/*|LICENSE) ;;   # mirrors paths-ignore
+              frontend/macos/*|bridge/*) macos=true ;;
+              frontend/linux/*)          linux=true ;;
+              frontend/windows/*)        windows=true ;;
+              *) all "shared path $f" ;;
+            esac
+          done <<< "$files"
+          printf 'macos=%s\nlinux=%s\nwindows=%s\n' "$macos" "$linux" "$windows" | tee -a "$GITHUB_OUTPUT"
+
   # ── Windows ─────────────────────────────────────────────────────────────────
+  # All three build jobs: `!cancelled()` lets the build run when `changes`
+  # failed, and a failed or missing answer means build.
   build-windows:
     name: Windows (WinUI 3)
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.windows == 'true') }}
     runs-on: windows-latest
     timeout-minutes: 45
     permissions:
@@ -113,6 +172,8 @@ jobs:
   # ── macOS ───────────────────────────────────────────────────────────────────
   build-macos:
     name: macOS (SwiftUI)
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.macos == 'true') }}
     runs-on: macos-latest       # Apple Silicon runner
     timeout-minutes: 40         # notarization (tag/dispatch runs) can be slow
     permissions:
@@ -203,6 +264,8 @@ jobs:
   # with qt6-base-dev available via apt.
   build-linux:
     name: Linux (Qt6)
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.linux == 'true') }}
     runs-on: ubuntu-22.04
     timeout-minutes: 30
     permissions:
@@ -529,7 +592,7 @@ jobs:
   # runs on push or pull_request.
   canary-report:
     name: Canary failure report
-    needs: [build-windows, build-macos, build-linux, sanitizers, static-analysis, docs, coverage, precommit]
+    needs: [changes, build-windows, build-macos, build-linux, sanitizers, static-analysis, docs, coverage, precommit]
     if: always() && github.event_name == 'schedule' && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
