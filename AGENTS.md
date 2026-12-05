@@ -24,6 +24,8 @@ unset LDFLAGS CPPFLAGS CC CXX
 
 Build and test with the presets in `CMakePresets.json` (`cmake --preset release`, then `cmake --build build`; on Windows add `--config Release`) and `ctest`. Platform frontends build through `scripts/build-{macos,linux,windows}`; options are in each script's header. Commands per platform: README.md "Building" and CONTRIBUTING.md "Running tests".
 
+**After a frontend build script, turn the tests back on before `ctest`.** All three scripts configure `build/` with `-DEWCALC_BUILD_TESTS=OFF`, the `release` preset uses the same directory and does not set the option, and the cached `OFF` survives a re-run of the preset: `ctest` then finds no tests and still exits 0. Reconfigure with `cmake --preset release -DEWCALC_BUILD_TESTS=ON` first.
+
 ### CMake standard
 
 Full rules: [CMake House Style](https://github.com/OldCrow/standards/blob/main/CMAKE-HOUSE-STYLE.md)
