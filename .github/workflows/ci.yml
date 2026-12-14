@@ -337,10 +337,13 @@ jobs:
           bash scripts/build-linux.sh --config Release --package deb
           DEB="$(ls build/pkg/*.deb)"
           echo "Built: $DEB"
-          dpkg-deb --contents "$DEB"
-          dpkg-deb --contents "$DEB" | grep -q 'usr/share/applications/ewcalc\.desktop'
-          dpkg-deb --contents "$DEB" | grep -q 'usr/share/icons/hicolor/256x256/apps/ewcalc\.png'
-          dpkg-deb --contents "$DEB" | grep -q 'usr/bin/ewcalc'
+          # List once and grep the text: piping into grep -q races under
+          # pipefail (SC2337) when grep exits before dpkg-deb finishes.
+          CONTENTS="$(dpkg-deb --contents "$DEB")"
+          echo "$CONTENTS"
+          grep -q 'usr/share/applications/ewcalc\.desktop' <<<"$CONTENTS"
+          grep -q 'usr/share/icons/hicolor/256x256/apps/ewcalc\.png' <<<"$CONTENTS"
+          grep -q 'usr/bin/ewcalc' <<<"$CONTENTS"
 
       - name: Attest .deb provenance
         if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
