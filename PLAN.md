@@ -464,9 +464,33 @@ Open milestones are fully itemized here since they reflect actionable state.
       are all deleted, on the remote and locally; main is the only branch.
 
 ## Next Steps [OPEN]
-- No milestone is open. The next release (v1.3.2 or v1.4.0) carries the
-  WinUI assembly-version fix; pick its scope (more calculators under
-  "Calculator Growth", or a patch now) when work resumes.
+- **v1.3.2 security-hardening patch** [2026-12-14], branch
+  `claude/ewcalc-security-audit-f49537`, PR pending. Source: the
+  2026-12-14 security review (7 findings: 5 low, 2 informational) plus a
+  follow-up sweep. DECIDED: fix findings 1–6 now, file 7 as #127 (needs a
+  repo-settings change: a protected `release` environment for the macOS
+  signing secrets). Fixes: receiver stages bounded in the presenter (NF
+  0–30, gain −60–60, max 32 = `EWP_RECEIVER_MAX_STAGES`), formatter
+  switches to `%e` at |v| ≥ 1e12 (the sweep found 32 worst-case stages
+  print a 63-digit noise temperature with no unit), WinUI NaN stage filter
+  + save catches, macOS `Int32(clamping:)`, Linux `QSaveFile` + 1 MiB
+  config cap, linuxdeploy SHA-256 pins, pre-commit rev frozen to a SHA.
+  Version 1.3.2 in CMakeLists.txt + appxmanifest; CHANGELOG dated
+  2026-12-14 (re-date at tag time if later).
+  VERIFIED on Windows: core Release 14/14 with new tests (shown to fail on
+  the old presenter), WinUI build clean, `dotnet format style` clean, an
+  extreme-input sweep of all 11 presenters (~5M combos) finds 0 valid
+  outputs with inf/nan/truncated strings. UIA run: clearing a stage box
+  no longer crashes and 40 adds persist 32 stages. NOT verified: the old
+  build's crash (finding 2) was not reproduced at runtime; macOS and Linux
+  changes compile only in CI.
+  BEFORE TAGGING: run `ci.yml` by `workflow_dispatch` on the branch — it
+  exercises the pinned linuxdeploy step (tag/dispatch only) and the
+  floated-runner packaging gap in Known Gaps. If upstream rebuilt
+  `continuous` since 2026-12-14 the digest check fails by design: review,
+  then update the digests.
+- After v1.3.2, no milestone is open; pick the next scope (more
+  calculators under "Calculator Growth") when work resumes.
 - The PENDING PINS carried from v1.2.0 (radar SPJ/SOJ forms + the 71
   constant, including the reference-page copies) are RESOLVED: #88 pinned
   them to EW101 Sec 9.2.3 / 9.3.4 / 9.3.5 in jamming.h, constants.h,

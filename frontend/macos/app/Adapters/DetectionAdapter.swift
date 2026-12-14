@@ -49,11 +49,11 @@ final class DetectionAdapter: ObservableObject {
         pfaExponentError = ewp_detection_pfa_exponent_error(ref)
     }
     func setNumPulses(_ n: Int) {
-        ewp_detection_set_num_pulses(ref, Int32(n))
+        ewp_detection_set_num_pulses(ref, Int32(clamping: n))
         numPulsesError = ewp_detection_num_pulses_error(ref)
     }
     func setSwerlingCase(_ swerling: Int) {
-        ewp_detection_set_swerling_case(ref, Int32(swerling))
+        ewp_detection_set_swerling_case(ref, Int32(clamping: swerling))
         swerlingCaseError = ewp_detection_swerling_case_error(ref)
     }
     func setBeamwidth(_ deg: Double) {

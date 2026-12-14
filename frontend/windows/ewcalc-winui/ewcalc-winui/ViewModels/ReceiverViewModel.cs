@@ -43,13 +43,14 @@ public sealed class StageItemViewModel : INotifyPropertyChanged
     public double NoiseFigureDb
     {
         get => _noiseFigureDb;
-        set { if (Set(ref _noiseFigureDb, value)) _owner.PushStages(); }
+        // A cleared NumberBox reports NaN: ignore it, as every other input does.
+        set { if (!double.IsNaN(value) && Set(ref _noiseFigureDb, value)) _owner.PushStages(); }
     }
 
     public double GainDb
     {
         get => _gainDb;
-        set { if (Set(ref _gainDb, value)) _owner.PushStages(); }
+        set { if (!double.IsNaN(value) && Set(ref _gainDb, value)) _owner.PushStages(); }
     }
 
     public ICommand RemoveCommand { get; }
@@ -179,6 +180,7 @@ public sealed class ReceiverViewModel : INotifyPropertyChanged, IDisposable
 
     private void AddStage()
     {
+        if (Stages.Count >= ReceiverAdapter.MaxStages) return;
         Stages.Add(new StageItemViewModel(this, Stages.Count, 3.0, 0.0));
         // No reindex needed on add — new item already has the correct index.
         PushStages();

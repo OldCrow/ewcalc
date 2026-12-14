@@ -6,10 +6,13 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonValue>
+#include <QSaveFile>
 #include <QTimer>
 
 namespace {
 constexpr int kSaveDebounceMs = 400;
+// The config holds a few dozen numbers; anything far larger is not ours.
+constexpr qint64 kMaxConfigBytes = 1024 * 1024;
 }
 
 AppSettings& AppSettings::instance()
@@ -54,6 +57,8 @@ void AppSettings::load()
     QFile file(configFilePath());
     if (!file.open(QIODevice::ReadOnly))
         return; // No config yet — in-memory defaults stand.
+    if (file.size() > kMaxConfigBytes)
+        return; // Oversized — ignore, keep in-memory defaults.
 
     const auto doc = QJsonDocument::fromJson(file.readAll());
     if (!doc.isObject())
@@ -101,10 +106,19 @@ void AppSettings::writeToDisk()
     const QString path = configFilePath();
     QDir().mkpath(QFileInfo(path).absolutePath());
 
-    QFile file(path);
-    if (file.open(QIODevice::WriteOnly | QIODevice::Truncate))
-        file.write(QJsonDocument(root_).toJson(QJsonDocument::Indented));
-    dirty_ = false;
+    // QSaveFile writes a temporary file and renames it over the config on
+    // commit(), so a crash or full disk leaves the old config intact. On
+    // failure dirty_ stays set and the next save or flush() retries.
+    QSaveFile file(path);
+    if (!file.open(QIODevice::WriteOnly))
+        return;
+    const QByteArray data = QJsonDocument(root_).toJson(QJsonDocument::Indented);
+    if (file.write(data) != data.size()) {
+        file.cancelWriting();
+        return;
+    }
+    if (file.commit())
+        dirty_ = false;
 }
 
 void AppSettings::resetAll()

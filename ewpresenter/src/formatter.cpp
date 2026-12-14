@@ -5,6 +5,13 @@
 namespace ewpresenter {
 
 namespace {
+    // At or above this magnitude, print in scientific notation. Fixed-point
+    // %f of a large value needs one character per digit and overruns the
+    // 64-byte buffers below, so snprintf would cut off digits and the unit.
+    constexpr double kSciThreshold = 1.0e12;
+
+    bool use_sci(double value) noexcept { return std::abs(value) >= kSciThreshold; }
+
     // Format a double with a given number of decimal places and a unit label.
     std::string fmt(double value, int decimals, const char* unit) {
         // Normalize IEEE 754 negative zero so it never renders as "-0.0".
@@ -12,8 +19,10 @@ namespace {
         // -0.0 == 0.0 is true, but assigning 0.0 flips the sign bit; not a no-op.
         if (value == 0.0) value = 0.0;
         char buf[64];
-        std::snprintf(buf, sizeof(buf), "%.*f %s",
-                      decimals, value, unit);
+        if (use_sci(value))
+            std::snprintf(buf, sizeof(buf), "%.*e %s", decimals, value, unit);
+        else
+            std::snprintf(buf, sizeof(buf), "%.*f %s", decimals, value, unit);
         return buf;
     }
 } // namespace
@@ -112,7 +121,10 @@ std::string format_count(double value, int decimals) {
     // -0.0 == 0.0 is true, but assigning 0.0 flips the sign bit; not a no-op.
     if (value == 0.0) value = 0.0;
     char buf[64];
-    std::snprintf(buf, sizeof(buf), "%.*f", decimals, value);
+    if (use_sci(value))
+        std::snprintf(buf, sizeof(buf), "%.*e", decimals, value);
+    else
+        std::snprintf(buf, sizeof(buf), "%.*f", decimals, value);
     return buf;
 }
 

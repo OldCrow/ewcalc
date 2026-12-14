@@ -163,6 +163,21 @@ void test_format_count() {
     ASSERT_TRUE(format_count(-0.0) == "0.0");   // negative-zero normalization
 }
 
+void test_format_large_values_keep_unit() {
+    // snprintf into a 64-byte buffer never overflows, so ASSERT_SIZE cannot
+    // see truncation: a fixed-point 1e62 used to lose its digits and unit
+    // (security audit 2026-12-14 follow-up: 32 worst-case receiver stages).
+    const std::string k = format_kelvin(Kelvin{2.9e191});
+    ASSERT_SIZE(k);
+    ASSERT_TRUE(k.size() >= 2 && k.compare(k.size() - 2, 2, " K") == 0);
+    ASSERT_TRUE(k.find('e') != std::string::npos);
+    const std::string db = format_db(Db{-1.0e300});
+    ASSERT_TRUE(db.size() >= 3 && db.compare(db.size() - 3, 3, " dB") == 0);
+    ASSERT_TRUE(format_count(1.0e300, 3).find('e') != std::string::npos);
+    // Below the threshold, fixed point as before.
+    ASSERT_TRUE(format_kelvin(Kelvin{100000.0}) == "100000 K");
+}
+
 void test_format_kelvin() {
     ASSERT_SIZE(format_kelvin(Kelvin{0.0}));
     ASSERT_SIZE(format_kelvin(Kelvin{100000.0}));
@@ -200,6 +215,7 @@ int main() {
     RUN_TEST(test_format_mps);
     RUN_TEST(test_format_count);
     RUN_TEST(test_format_kelvin);
+    RUN_TEST(test_format_large_values_keep_unit);
     RUN_TEST(test_format_regime);
 
     return test::summary();

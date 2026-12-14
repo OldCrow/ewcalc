@@ -13,6 +13,7 @@
 #include "ewpresenter/reference_data.h"
 
 #include <cstring>
+#include <vector>
 
 // ============================================================================
 // PropagationPresenter
@@ -105,6 +106,15 @@ void test_receiver_invalid_adc_bits() {
     ASSERT_FALSE(ewp_receiver_output(ref).valid);
     ASSERT_TRUE(ewp_receiver_adc_bits_error(ref) == EWP_FIELD_BELOW_MINIMUM);
     ewp_receiver_set_adc_bits(ref, 12);
+    ASSERT_TRUE(ewp_receiver_output(ref).valid);
+    ewp_receiver_destroy(ref);
+}
+
+void test_receiver_stage_count_capped() {
+    EwpReceiverRef ref = ewp_receiver_create();
+    std::vector<EwpStageInput> many(EWP_RECEIVER_MAX_STAGES + 50, EwpStageInput{3.0, 0.0});
+    ewp_receiver_set_stages(ref, many.data(), static_cast<int>(many.size()));
+    ASSERT_TRUE(ewp_receiver_stage_count(ref) == EWP_RECEIVER_MAX_STAGES);
     ASSERT_TRUE(ewp_receiver_output(ref).valid);
     ewp_receiver_destroy(ref);
 }
@@ -431,6 +441,7 @@ int main() {
     RUN_TEST(test_receiver_defaults_valid);
     RUN_TEST(test_receiver_invalid_adc_bits);
     RUN_TEST(test_receiver_stage_negative_nf);
+    RUN_TEST(test_receiver_stage_count_capped);
 
     RUN_TEST(test_jamming_defaults_valid);
     RUN_TEST(test_jamming_invalid_rx_gain);

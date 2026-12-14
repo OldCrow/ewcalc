@@ -6,14 +6,44 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [v1.3.2] — 2026-12-14
+
+Hardening from the 2026-12-14 security review. No formula changes; every
+finding was low or informational and needed local input or upstream
+compromise.
+
 ### Fixed
 
+- Receiver noise-chain stages are now bounded in the presenter (NF 0–30 dB,
+  gain −60–60 dB, the ranges every frontend's stage inputs already use)
+  and capped at 32 stages. An out-of-range stage restored from a settings
+  file used to overflow the Friis cascade and show `inf` or `nan` as a
+  valid result; a huge stage list built one row per entry at startup.
+- Very large results print in scientific notation. Fixed-point output of a
+  value near 10⁶⁰ or larger overran the formatter's buffer and lost its digits
+  and unit (reachable with 32 worst-case stages).
+- Windows: clearing a stage NF or gain box no longer passes NaN into the
+  settings, and the settings save catches serialization errors instead of
+  letting them escape on the save timer's thread.
+- macOS: integer inputs (ADC bits, pulses, Swerling case, jamming geometry)
+  convert with `Int32(clamping:)`. A value past the Int32 range, typed or
+  restored from saved inputs, used to trap and quit the app.
+- Linux: the config file is written through `QSaveFile`, so a crash or full
+  disk leaves the previous config intact, and a failed write is retried. A
+  config file over 1 MiB is ignored.
 - The Windows app's executable and assembly now carry the release version.
   The WinUI project set no version, so `ewcalc-winui.exe` reported the
   .NET SDK default 1.0.0.0 in its file properties (the package version
   Windows shows in Settings was always correct). The `.csproj` now reads
   the root `CMakeLists.txt` version, and the Windows CI job fails if the
   built exe disagrees.
+
+### Security
+
+- The release AppImage job checks linuxdeploy and its Qt plugin against
+  pinned SHA-256 digests before running them. Both were downloaded from a
+  moving `continuous` tag with no check.
+- The pre-commit hooks are pinned to a commit SHA instead of a tag.
 
 ## [v1.3.1] — 2026-10-12
 
@@ -458,7 +488,8 @@ Architecture review remediation.
 - Antenna calculator across all platforms.
 - Knife-edge diffraction and SNR↔Eb/N₀ wired up.
 
-[Unreleased]: ../../compare/v1.3.1...HEAD
+[Unreleased]: ../../compare/v1.3.2...HEAD
+[v1.3.2]: ../../releases/tag/v1.3.2
 [v1.3.1]: ../../releases/tag/v1.3.1
 [v1.3.0]: ../../releases/tag/v1.3.0
 [v1.2.0]: ../../releases/tag/v1.2.0

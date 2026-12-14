@@ -150,8 +150,11 @@ void ewp_receiver_set_required_snr(EwpReceiverRef ref, double db);
 void ewp_receiver_set_second_order_ip(EwpReceiverRef ref, double dbm);
 void ewp_receiver_set_third_order_ip(EwpReceiverRef ref, double dbm);
 void ewp_receiver_set_adc_bits(EwpReceiverRef ref, int bits);
+/// Most stages the receiver chain holds (ReceiverPresenter::kMaxStages).
+#define EWP_RECEIVER_MAX_STAGES 32
 /// Replace the full stage chain. `stages` must remain valid only for the
-/// duration of this call; the bridge copies the data.
+/// duration of this call; the bridge copies the data. Entries past
+/// EWP_RECEIVER_MAX_STAGES are ignored.
 void ewp_receiver_set_stages(EwpReceiverRef ref, const EwpStageInput* stages, int count);
 void ewp_receiver_set_callback(EwpReceiverRef ref, EwpReceiverCallback cb, void* ctx);
 

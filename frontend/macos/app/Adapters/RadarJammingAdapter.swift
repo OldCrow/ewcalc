@@ -43,7 +43,7 @@ final class RadarJammingAdapter: ObservableObject {
     deinit { ewp_radar_jamming_destroy(ref) }
 
     func setGeometry(_ geometry: Int) {
-        ewp_radar_jamming_set_geometry(ref, Int32(geometry))
+        ewp_radar_jamming_set_geometry(ref, Int32(clamping: geometry))
         geometryError = ewp_radar_jamming_geometry_error(ref)
     }
     func setRadarErp(_ dbm: Double) {

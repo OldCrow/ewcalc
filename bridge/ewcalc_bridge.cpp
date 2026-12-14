@@ -18,8 +18,12 @@
 #include <ewpresenter/antenna_presenter.h>
 #include <ewpresenter/reference_data.h>
 
+#include <algorithm>
 #include <cstring>
 #include <vector>
+
+static_assert(EWP_RECEIVER_MAX_STAGES == ewpresenter::ReceiverPresenter::kMaxStages,
+              "bridge and presenter disagree on the stage cap");
 
 namespace {
 
@@ -391,9 +395,12 @@ void ewp_receiver_set_stages(EwpReceiverRef ref, const EwpStageInput* stages, in
         cast<ReceiverWrapper>(ref)->presenter.set_stages({});
         return;
     }
+    // The presenter keeps at most kMaxStages; read no more than that.
+    const auto n = std::min(static_cast<std::size_t>(count),
+                            ewpresenter::ReceiverPresenter::kMaxStages);
     std::vector<ewpresenter::ReceiverPresenter::StageInput> v;
-    v.reserve(static_cast<std::size_t>(count));
-    for (int i = 0; i < count; ++i)
+    v.reserve(n);
+    for (std::size_t i = 0; i < n; ++i)
         v.push_back({stages[i].noise_figure_db, stages[i].gain_db});
     cast<ReceiverWrapper>(ref)->presenter.set_stages(std::move(v));
 }

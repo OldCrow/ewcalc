@@ -52,6 +52,8 @@ public:
         return arr;
     }
 
+    /// Most stages the presenter keeps (ReceiverPresenter::kMaxStages).
+    static property int MaxStages        { int get() { return static_cast<int>(ewpresenter::ReceiverPresenter::kMaxStages); } }
     property int    StageCount           { int    get() { return static_cast<int>(presenter_->stages().size()); } }
     property double DefaultBandwidth     { double get() { return presenter_->bandwidth_mhz();       } }
     property double DefaultNoiseFigure   { double get() { return presenter_->noise_figure_db();     } }

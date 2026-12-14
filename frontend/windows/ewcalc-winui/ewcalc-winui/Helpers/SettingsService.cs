@@ -243,6 +243,10 @@ public static class SettingsService
             }
             catch (IOException) { /* best-effort persistence; never let disk errors crash the UI */ }
             catch (UnauthorizedAccessException) { /* best-effort persistence */ }
+            // Serialize throws these for a value JSON cannot hold (NaN, infinity).
+            // This runs on a timer thread, where an escaping exception ends the app.
+            catch (ArgumentException) { /* skip this save; the next valid edit saves */ }
+            catch (NotSupportedException) { /* as above */ }
         }
     }
 

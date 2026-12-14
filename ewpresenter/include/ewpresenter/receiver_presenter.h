@@ -71,7 +71,17 @@ public:
     // -----------------------------------------------------------------------
     // Noise chain inputs
     // -----------------------------------------------------------------------
+    /// Most stages the chain holds; set_stages() drops any beyond this.
+    static constexpr std::size_t kMaxStages = 32;
+    /// Per-stage bounds (dB), the same ranges every frontend's stage inputs use.
+    static constexpr double kStageNfMin   =   0.0;
+    static constexpr double kStageNfMax   =  30.0;
+    static constexpr double kStageGainMin = -60.0;
+    static constexpr double kStageGainMax =  60.0;
+
     /// Replace the entire stage chain (Friis cascade order, front to back).
+    /// Keeps at most kMaxStages; stage_nf_error() reports the first stage
+    /// outside the per-stage bounds.
     void set_stages(std::vector<StageInput> stages) noexcept;
 
     /// Replace a single stage; index 0 = front-end.
