@@ -480,8 +480,9 @@ Open milestones are fully itemized here since they reflect actionable state.
       are all deleted, on the remote and locally; main is the only branch.
 
 ## Next Steps [OPEN]
-- **v1.3.2 security-hardening patch** [2026-12-14], branch
-  `claude/ewcalc-security-audit-f49537`, PR pending. Source: the
+- **v1.3.2 security-hardening patch** [2026-12-14], MERGED as #128
+  (c3c6710; main CI run 353 green on all three frontends); #127's
+  environment wiring merged as #129 (b6dc4af). NOT YET TAGGED. Source: the
   2026-12-14 security review (7 findings: 5 low, 2 informational) plus a
   follow-up sweep. DECIDED: fix findings 1–6 now, file 7 as #127 (needs a
   repo-settings change: a protected `release` environment for the macOS
@@ -499,8 +500,9 @@ Open milestones are fully itemized here since they reflect actionable state.
   outputs with inf/nan/truncated strings. UIA run: clearing a stage box
   no longer crashes and 40 adds persist 32 stages. NOT verified: the old
   build's crash (finding 2) was not reproduced at runtime; macOS and Linux
-  changes compile only in CI.
-  BEFORE TAGGING: run `ci.yml` by `workflow_dispatch` on the branch — it
+  changes compile only in CI (they passed there).
+  BEFORE TAGGING: run `ci.yml` by `workflow_dispatch` from `main` — it
+  also signs from the new `release` environment for the first time, and
   exercises the pinned linuxdeploy step (tag/dispatch only) and the
   floated-runner packaging gap in Known Gaps. If upstream rebuilt
   `continuous` since 2026-12-14 the digest check fails by design: review,
