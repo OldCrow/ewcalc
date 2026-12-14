@@ -176,6 +176,10 @@ jobs:
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.macos == 'true') }}
     runs-on: macos-latest       # Apple Silicon runner
     timeout-minutes: 40         # notarization (tag/dispatch runs) can be slow
+    # The signing and notarization secrets live in the `release` environment,
+    # which only main, dev/* and v* tags may use (#127). Push and PR runs sign
+    # nothing and take no environment; a dispatch on any other branch fails.
+    environment: ${{ (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && 'release' || '' }}
     permissions:
       contents: read
       id-token: write

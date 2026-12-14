@@ -58,6 +58,22 @@
     measured coverage from 77.0% to 68.4% (gate 75%). Same reason as the
     `dotnet format` decision above.
   - `reviewdog/action-actionlint` stays at v1.83.0 or newer (#118).
+  - **macOS signing secrets in the `release` environment** [2026-12-14,
+    #127]. DECIDED (user): deployment refs `main`, `dev/*`, `v*` tags (keeps
+    the dev-branch dispatch habit); no required reviewer (sole admin).
+    Environment and policies created via the API; `build-macos` takes it
+    only on tag/dispatch runs. The five secrets must be re-entered in the
+    environment by hand (GitHub never returns values), then the repository
+    copies deleted. Until both PRs merge, a dispatch from a branch without
+    the wiring still reads the repository copies; after they are deleted,
+    only `main`, `dev/*` or a tag can sign.
+    STATE 2026-12-14: APPLE_ID, APPLE_TEAM_ID, APPLE_APP_SPECIFIC_PWD are in
+    the environment. MACOS_CERTIFICATE / _PWD are still repository-only:
+    the M1 has no private key for the Developer ID cert (no .p12 export);
+    check the Ventura Mac once its libstats quiet run ends, else issue a new
+    cert from Xcode. Signing works meanwhile (environment secrets fall back
+    to repository ones). Delete no repository copy until the cert is moved
+    and a dispatch from `main` signs.
 
 ## GitHub Synchronization [DERIVED]
 Last reconciled against live GitHub state: 2026-10-12 UTC (after v1.3.1

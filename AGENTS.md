@@ -115,7 +115,9 @@ steps are gated on tag refs**, and `release` additionally needs all three
 frontend builds. A push or PR builds and tests only. This is a deliberate
 trade against the runner-budget rule — packaging regressions surface at
 release time, and `workflow_dispatch` is the escape hatch for testing them
-early. A push or PR touching only `frontend/<platform>/` (or `bridge/`, macOS)
+early. The macOS signing and notarization secrets live in the `release`
+environment, which only `main`, `dev/*` and `v*` tags may use: dispatch the
+escape hatch from a `dev/*` branch, or the macOS job fails. A push or PR touching only `frontend/<platform>/` (or `bridge/`, macOS)
 builds only that front end; the `changes` job decides, and any other path,
 tag, dispatch or schedule builds all three. Skip by job `if:`, never `paths:`.
 
