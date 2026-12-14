@@ -58,6 +58,15 @@
     measured coverage from 77.0% to 68.4% (gate 75%). Same reason as the
     `dotnet format` decision above.
   - `reviewdog/action-actionlint` stays at v1.83.0 or newer (#118).
+  - **macOS signing secrets in the `release` environment** [2026-12-14,
+    #127]. DECIDED (user): deployment refs `main`, `dev/*`, `v*` tags (keeps
+    the dev-branch dispatch habit); no required reviewer (sole admin).
+    Environment and policies created via the API; `build-macos` takes it
+    only on tag/dispatch runs. The five secrets must be re-entered in the
+    environment by hand (GitHub never returns values), then the repository
+    copies deleted. Until both PRs merge, a dispatch from a branch without
+    the wiring still reads the repository copies; after they are deleted,
+    only `main`, `dev/*` or a tag can sign.
 
 ## GitHub Synchronization [DERIVED]
 Last reconciled against live GitHub state: 2026-10-12 UTC (after v1.3.1
