@@ -61,13 +61,13 @@ final class ReceiverAdapter: ObservableObject {
         thirdOrderError = ewp_receiver_third_order_ip_error(ref)
     }
     func setAdcBits(_ bits: Int) {
-        ewp_receiver_set_adc_bits(ref, Int32(bits))
+        ewp_receiver_set_adc_bits(ref, Int32(clamping: bits))
         adcBitsError = ewp_receiver_adc_bits_error(ref)
     }
 
     func setStages(_ stages: [EwpStageInput]) {
         stages.withUnsafeBufferPointer { buf in
-            ewp_receiver_set_stages(ref, buf.baseAddress, Int32(buf.count))
+            ewp_receiver_set_stages(ref, buf.baseAddress, Int32(clamping: buf.count))
         }
         stageNfError = ewp_receiver_stage_nf_error(ref)
     }

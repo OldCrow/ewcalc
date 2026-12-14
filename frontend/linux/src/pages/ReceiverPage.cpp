@@ -262,6 +262,7 @@ void ReceiverPage::pushStages()
 void ReceiverPage::addStage()
 {
     auto stages = presenter_.stages();
+    if (stages.size() >= ewpresenter::ReceiverPresenter::kMaxStages) return;
     stages.push_back({3.0, 0.0});
     presenter_.set_stages(stages);
     AppSettings::instance().setValue(kGroup, kStagesKey, stagesToVariant(stages));

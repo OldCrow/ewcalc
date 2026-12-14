@@ -7,6 +7,8 @@
 #include "test_main.h"
 #include "ewpresenter/ewpresenter.h"
 #include <cmath>
+#include <limits>
+#include <vector>
 
 // ============================================================================
 // PropagationPresenter
@@ -142,6 +144,41 @@ void test_receiver_sensitivity_uses_cascaded_nf() {
     ASSERT_NEAR(p.output().cascaded_nf.value, 20.0, 0.01);
     // sensitivity = -174 + 50 + 20 + 15 = -89.0 dBm, not the manual-NF value (-102.5).
     ASSERT_NEAR(p.output().sensitivity.value, -89.0, 0.05);
+}
+
+void test_receiver_stage_bounds() {
+    // Out-of-range stages used to overflow the Friis cascade to inf/NaN while
+    // the output stayed valid (security audit 2026-12-14, finding 3).
+    using SI = ewpresenter::ReceiverPresenter::StageInput;
+    using ewpresenter::FieldError;
+    constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();
+    ewpresenter::ReceiverPresenter p;
+    p.set_stages({ SI{4000.0, 0.0} });
+    ASSERT_FALSE(p.output().valid);
+    ASSERT_TRUE(p.stage_nf_error() == FieldError::above_maximum);
+    p.set_stages({ SI{3.0, 0.0}, SI{3.0, -4000.0} });
+    ASSERT_FALSE(p.output().valid);
+    ASSERT_TRUE(p.stage_nf_error() == FieldError::below_minimum);
+    p.set_stages({ SI{kNaN, 0.0} });
+    ASSERT_TRUE(p.stage_nf_error() == FieldError::not_finite);
+    p.set_stages({ SI{3.0, std::numeric_limits<double>::infinity()} });
+    ASSERT_TRUE(p.stage_nf_error() == FieldError::not_finite);
+    p.set_stages({ SI{-1.0, 0.0} });
+    ASSERT_TRUE(p.stage_nf_error() == FieldError::invalid_negative);
+    // Worst in-bounds chain: every stage at max NF and min gain stays finite.
+    p.set_stages(std::vector<SI>(ewpresenter::ReceiverPresenter::kMaxStages, SI{30.0, -60.0}));
+    ASSERT_TRUE(p.output().valid);
+    ASSERT_TRUE(std::isfinite(p.output().cascaded_nf.value));
+    // Restore and recover.
+    p.set_stages({ SI{3.0, 20.0} });
+    ASSERT_TRUE(p.output().valid);
+}
+
+void test_receiver_stage_count_capped() {
+    using SI = ewpresenter::ReceiverPresenter::StageInput;
+    ewpresenter::ReceiverPresenter p;
+    p.set_stages(std::vector<SI>(100000, SI{3.0, 0.0}));
+    ASSERT_TRUE(p.stages().size() == ewpresenter::ReceiverPresenter::kMaxStages);
 }
 
 void test_receiver_validation() {
@@ -597,6 +634,8 @@ int main() {
     RUN_TEST(test_receiver_sensitivity_manual_nf_fallback);
     RUN_TEST(test_receiver_sensitivity_uses_cascaded_nf);
     RUN_TEST(test_receiver_validation);
+    RUN_TEST(test_receiver_stage_bounds);
+    RUN_TEST(test_receiver_stage_count_capped);
     RUN_TEST(test_receiver_noise_figure_below_minimum);
 
     RUN_TEST(test_jamming_default_valid);

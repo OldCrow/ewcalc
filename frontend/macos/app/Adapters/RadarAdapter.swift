@@ -81,7 +81,7 @@ final class RadarAdapter: ObservableObject {
         timeBandwidthError = ewp_radar_time_bandwidth_error(ref)
     }
     func setNumPulses(_ n: Int) {
-        ewp_radar_set_num_pulses(ref, Int32(n))
+        ewp_radar_set_num_pulses(ref, Int32(clamping: n))
         numPulsesError = ewp_radar_num_pulses_error(ref)
     }
 

@@ -301,9 +301,18 @@ jobs:
       - name: Package AppImage
         if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         run: |
-          # Install linuxdeploy + Qt plugin (both required for Qt AppImages)
+          # Install linuxdeploy + Qt plugin (both required for Qt AppImages).
+          # Upstream publishes them only under the moving 'continuous' tag
+          # (the plugin's last versioned release is older than the build
+          # v1.3.x used), so pin the bytes instead: a digest mismatch means
+          # upstream rebuilt. Review that release, then update the digests
+          # from `gh api repos/linuxdeploy/<repo>/releases/tags/continuous`.
           wget -q https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
           wget -q https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage
+          sha256sum --check --strict <<'EOF'
+          36afdc02a991409fc418c110ecc23b1d0e89b792b437551d64a165c585efb0a1  linuxdeploy-x86_64.AppImage
+          cfc1055b2b9dbc08412b579f20990b7b41a17b61beaa5847dc9477c96c9e9617  linuxdeploy-plugin-qt-x86_64.AppImage
+          EOF
           chmod +x linuxdeploy-x86_64.AppImage linuxdeploy-plugin-qt-x86_64.AppImage
           mv linuxdeploy-x86_64.AppImage /usr/local/bin/linuxdeploy
           mv linuxdeploy-plugin-qt-x86_64.AppImage /usr/local/bin/linuxdeploy-plugin-qt

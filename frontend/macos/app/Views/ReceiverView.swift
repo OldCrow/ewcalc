@@ -102,6 +102,7 @@ struct ReceiverView: View {
                     adapter.setStages(stages)
                 }
                 .buttonStyle(.borderless)
+                .disabled(stages.count >= Int(EWP_RECEIVER_MAX_STAGES))
                 .accessibilityLabel("Add noise chain stage")
             }
             Section("Results") {

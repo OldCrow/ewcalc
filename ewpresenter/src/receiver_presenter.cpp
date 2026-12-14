@@ -18,23 +18,33 @@ void ReceiverPresenter::set_noise_figure(double db) noexcept {
 void ReceiverPresenter::set_required_snr(double db) noexcept {
     update_field(db, required_snr_db_, required_snr_err_, validate_bounds(db, -20.0, 50.0));
 }
-// Returns true if a stage has an invalid NF or non-finite gain.
-static bool stage_invalid(const ReceiverPresenter::StageInput& s) noexcept {
-    return !(s.noise_figure_db >= 0.0)   // catches NaN and negative NF
-        || !std::isfinite(s.gain_db);    // gain may be negative (loss), but must be finite
+// Error for one stage. Bounded so the Friis cascade stays finite: unbounded
+// NF or gain overflows pow(10, x/10) past about ±3080 dB.
+static FieldError stage_error(const ReceiverPresenter::StageInput& s) noexcept {
+    using RP = ReceiverPresenter;
+    if (!is_finite(s.noise_figure_db))        return FieldError::not_finite;
+    if (s.noise_figure_db < RP::kStageNfMin)  return FieldError::invalid_negative;
+    if (s.noise_figure_db > RP::kStageNfMax)  return FieldError::above_maximum;
+    return validate_bounds(s.gain_db, RP::kStageGainMin, RP::kStageGainMax);
+}
+
+// First error in the chain, or none.
+static FieldError chain_error(const std::vector<ReceiverPresenter::StageInput>& stages) noexcept {
+    for (const auto& s : stages)
+        if (const FieldError e = stage_error(s); e != FieldError::none) return e;
+    return FieldError::none;
 }
 
 void ReceiverPresenter::set_stages(std::vector<StageInput> new_stages) noexcept {
+    if (new_stages.size() > kMaxStages) new_stages.resize(kMaxStages);
     stages_ = std::move(new_stages);
-    stage_nf_err_ = std::any_of(stages_.cbegin(), stages_.cend(), stage_invalid)
-        ? FieldError::invalid_negative : FieldError::none;
+    stage_nf_err_ = chain_error(stages_);
     recompute(); fire();
 }
 bool ReceiverPresenter::try_set_stage(std::size_t index, StageInput stage) noexcept {
     if (index >= stages_.size()) return false;
     stages_[index] = stage;
-    stage_nf_err_ = std::any_of(stages_.cbegin(), stages_.cend(), stage_invalid)
-        ? FieldError::invalid_negative : FieldError::none;
+    stage_nf_err_ = chain_error(stages_);
     recompute(); fire();
     return true;
 }
