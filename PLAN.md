@@ -482,7 +482,11 @@ Open milestones are fully itemized here since they reflect actionable state.
 ## Next Steps [OPEN]
 - **v1.3.2 security-hardening patch** [2026-12-14], MERGED as #128
   (c3c6710; main CI run 353 green on all three frontends); #127's
-  environment wiring merged as #129 (b6dc4af). NOT YET TAGGED. Source: the
+  environment wiring merged as #129 (b6dc4af). Dispatch run 355 on main
+  (af0e03b) all green 2026-12-14: pinned linuxdeploy digests matched,
+  DMG signed + notarized via the `release` environment, MSIX/AppImage/.deb
+  packaged and attested — closes the floated-runner packaging gap. NEXT:
+  tag v1.3.2. Source: the
   2026-12-14 security review (7 findings: 5 low, 2 informational) plus a
   follow-up sweep. DECIDED: fix findings 1–6 now, file 7 as #127 (needs a
   repo-settings change: a protected `release` environment for the macOS
@@ -924,8 +928,8 @@ Carried into the next session:
     push triggers no run at all. The three required checks could never have
     run for those commits, which is exactly the case the bypass actor exists
     for. Worth knowing before treating a missing run here as a failure.
-- **Packaging is untested on the floated runner labels** [OPEN,
-  2026-11-11]. Signing, notarization, MSIX, DMG and AppImage packaging
+- [RESOLVED 2026-12-14, dispatch run 355] **Packaging is untested on the
+  floated runner labels** [2026-11-11]. Signing, notarization, MSIX, DMG and AppImage packaging
   run only on tags and `workflow_dispatch`, so the moves to
   `macos-latest` and `windows-latest` (#112) are proven for build and
   test only. Run `ci.yml` by `workflow_dispatch` once before the next
