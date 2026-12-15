@@ -485,8 +485,11 @@ Open milestones are fully itemized here since they reflect actionable state.
   environment wiring merged as #129 (b6dc4af). Dispatch run 355 on main
   (af0e03b) all green 2026-12-14: pinned linuxdeploy digests matched,
   DMG signed + notarized via the `release` environment, MSIX/AppImage/.deb
-  packaged and attested — closes the floated-runner packaging gap. NEXT:
-  tag v1.3.2. Source: the
+  packaged and attested — closes the floated-runner packaging gap.
+  RELEASED 2026-12-15 UTC (2026-12-14 local): v1.3.2 published (Latest) —
+  https://github.com/OldCrow/ewcalc/releases/tag/v1.3.2 — signed tag on
+  b21a634, tag CI run 356 green, all four assets, generated notes. NOT
+  YET DONE: check the published DMG/AppImage/.deb/.msix versions. Source: the
   2026-12-14 security review (7 findings: 5 low, 2 informational) plus a
   follow-up sweep. DECIDED: fix findings 1–6 now, file 7 as #127 (needs a
   repo-settings change: a protected `release` environment for the macOS
