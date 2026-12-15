@@ -491,7 +491,14 @@ Open milestones are fully itemized here since they reflect actionable state.
   1.3.2, binary carries exactly one version string, "1.3.2" (UTF-16; no
   stale 1.1.0-1.3.1); .msix Identity 1.3.2.0 x64; ewcalc-winui.exe
   FileVersion 1.3.2.0 (first release with #99's fix). Both attestations
-  verify. NOT YET DONE: DMG and AppImage versions (macOS). Source: the
+  verify. DMG and AppImage VERIFIED 2026-12-15 (cloud, Linux) with the
+  extended scripts/check-version.sh on the downloaded assets (sha256
+  match the release digests): app CFBundleShortVersionString and
+  CFBundleVersion 1.3.2, universal; AppImage binary carries exactly one
+  version string, "1.3.2". The extended script fails on the v1.3.0 assets
+  exactly as the 2026-10-12 defects predict (both plist keys absent;
+  AppImage "1.1.0"). v1.3.2 tag also built and tested clean on Linux GCC
+  13 (core + tests, 14/14). Source: the
   2026-12-14 security review (7 findings: 5 low, 2 informational) plus a
   follow-up sweep. DECIDED: fix findings 1–6 now, file 7 as #127 (needs a
   repo-settings change: a protected `release` environment for the macOS
