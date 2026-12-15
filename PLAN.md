@@ -67,13 +67,11 @@
     copies deleted. Until both PRs merge, a dispatch from a branch without
     the wiring still reads the repository copies; after they are deleted,
     only `main`, `dev/*` or a tag can sign.
-    STATE 2026-12-14: APPLE_ID, APPLE_TEAM_ID, APPLE_APP_SPECIFIC_PWD are in
-    the environment. MACOS_CERTIFICATE / _PWD are still repository-only:
-    the M1 has no private key for the Developer ID cert (no .p12 export);
-    check the Ventura Mac once its libstats quiet run ends, else issue a new
-    cert from Xcode. Signing works meanwhile (environment secrets fall back
-    to repository ones). Delete no repository copy until the cert is moved
-    and a dispatch from `main` signs.
+    DONE 2026-12-15: all five secrets are in the environment only; the
+    repository copies are deleted. Dispatch run 357 on main (8f46016)
+    signed, notarized (Accepted) and stapled from the environment. #127
+    CLOSED (closed early by a "Close #127" in #129's body; a comment
+    records the fix).
 
 ## GitHub Synchronization [DERIVED]
 Last reconciled against live GitHub state: 2026-10-12 UTC (after v1.3.1
