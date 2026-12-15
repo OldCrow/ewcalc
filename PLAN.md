@@ -488,8 +488,12 @@ Open milestones are fully itemized here since they reflect actionable state.
   packaged and attested — closes the floated-runner packaging gap.
   RELEASED 2026-12-15 UTC (2026-12-14 local): v1.3.2 published (Latest) —
   https://github.com/OldCrow/ewcalc/releases/tag/v1.3.2 — signed tag on
-  b21a634, tag CI run 356 green, all four assets, generated notes. NOT
-  YET DONE: check the published DMG/AppImage/.deb/.msix versions. Source: the
+  b21a634, tag CI run 356 green, all four assets, generated notes.
+  VERIFIED on the Zen from the published assets: .deb control Version
+  1.3.2, binary carries exactly one version string, "1.3.2" (UTF-16; no
+  stale 1.1.0-1.3.1); .msix Identity 1.3.2.0 x64; ewcalc-winui.exe
+  FileVersion 1.3.2.0 (first release with #99's fix). Both attestations
+  verify. NOT YET DONE: DMG and AppImage versions (macOS). Source: the
   2026-12-14 security review (7 findings: 5 low, 2 informational) plus a
   follow-up sweep. DECIDED: fix findings 1–6 now, file 7 as #127 (needs a
   repo-settings change: a protected `release` environment for the macOS
