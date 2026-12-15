@@ -13,8 +13,10 @@
    `CMakeLists.txt` `project(ewcalc VERSION ...)`, which the macOS and Linux
    frontends read via `cmake/EwcalcVersion.cmake` and the WinUI `.csproj`
    reads for its assembly version, and the WinUI `Package.appxmanifest`
-   (`X.Y.Z.0`). `scripts/check-version.sh` checks the manifest and the macOS
-   app; the Windows CI job checks the built exe.
+   (`X.Y.Z.0`). `scripts/check-version.sh` checks the manifest and, given
+   paths, a macOS `.app` or `.dmg` and a Linux `.AppImage` (on macOS or
+   Linux); the Windows CI job checks the built exe. Before publishing a
+   release, run it on the downloaded `.dmg` and `.AppImage`.
 
 ## Build prerequisites
 

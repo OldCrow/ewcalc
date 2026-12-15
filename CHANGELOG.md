@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- `scripts/check-version.sh` also checks a `.dmg` and an `.AppImage`, and
+  reads `Info.plist` without `PlistBuddy`, so it runs on Linux as well as
+  macOS. On Linux it used to report a correct `.app` as missing both version
+  keys.
+
 ## [v1.3.2] — 2026-12-14
 
 Hardening from the 2026-12-14 security review. No formula changes; every
