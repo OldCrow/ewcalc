@@ -13,7 +13,7 @@ on:
   # image rolls, Qt/WinAppSDK NuGet updates). Packaging/signing steps stay
   # skipped (gated on tag refs), so this only re-validates build+test.
   schedule:
-    - cron: '55 3 * * 1'
+    - cron: '55 3 * * 6'
 
 # Restrict GITHUB_TOKEN to read-only by default; the release job overrides to write.
 permissions:
@@ -73,6 +73,10 @@ jobs:
           while IFS= read -r f; do
             case "$f" in
               *.md|docs/*|LICENSE) ;;   # mirrors paths-ignore
+              # Lint-tool pins affect no build. PRs only: a push cancels the run
+              # before it, whose code the diff from BEFORE would not cover.
+              .pre-commit-config.yaml|.github/workflows/lint-workflows.yml)
+                [ "$EVENT" = pull_request ] || all "lint-tool pin on $EVENT" ;;
               frontend/macos/*|bridge/*) macos=true ;;
               frontend/linux/*)          linux=true ;;
               frontend/windows/*)        windows=true ;;
