@@ -44,8 +44,11 @@
   - Runner labels float on `*-latest`, except `ubuntu-22.04` for the
     AppImage glibc floor (#111, #112). The macOS job had been pinned to
     `macos-14`, which GitHub retired on 2026-11-02.
-  - The canary runs weekly (Monday 03:55 UTC); a `canary-report` job
+  - The canary runs weekly (Saturday 03:55 UTC); a `canary-report` job
     opens a "Canary failed" issue, or comments on the open one (#113).
+    Saturday because macOS runners are least contended then; GitHub starts
+    scheduled runs hours late.
+  - A PR that changes only lint-tool pins builds no front end (`changes` job).
   - Pre-commit (#116): file-hygiene hooks only, enforced by a `precommit`
     CI job on all files. `.gitattributes` sets LF, with CRLF for the
     files Visual Studio and PowerShell own. No `actions/cache` in that
