@@ -6,6 +6,11 @@ out/
 .cache/
 CMakeSettings.json
 CMakeUserPresets.json
+compile_commands.json
+
+# ── Python tools ──────────────────────────────────────────────────────────────
+.venv/
+__pycache__/
 
 # ── Visual Studio ─────────────────────────────────────────────────────────────
 .vs/

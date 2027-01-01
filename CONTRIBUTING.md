@@ -5,9 +5,9 @@
 1. Branch off `main` (e.g. `feat/<short-description>`, `fix/<short-description>`).
 2. Open a pull request against `main`. CI (`.github/workflows/ci.yml`) must pass:
    `build-windows`, `build-macos`, `build-linux`, `sanitizers`, `static-analysis`, and `coverage`.
-3. PRs are squash-merged. The squash commit message is `<PR title> (#<PR number>)`
-   (see `git log` for examples, e.g. `v0.9.0 — Infrastructure & Hardening (#36)`).
-4. Releases follow a squash-merged milestone PR, then a separate
+3. PRs are merged with a merge commit (`gh pr merge --merge`), which keeps the
+   signed commits; a squash replaces them.
+4. Releases follow a merged milestone PR, then a separate
    `chore: bump version to vX.Y.Z` commit and tag on `main`. Add a matching
    entry to `CHANGELOG.md`. The version lives in two places: the root
    `CMakeLists.txt` `project(ewcalc VERSION ...)`, which the macOS and Linux

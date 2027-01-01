@@ -133,8 +133,8 @@ having run**. Check a real CI run after pushing; the push's own success is
 not evidence. A documentation-only push starts no run at all
 (`paths-ignore`), so there is nothing to check after one. The bypass exists
 so a minor code edit can land without the three builds: put `[skip ci]` in
-its commit message, or the push starts them anyway. PRs merge by
-squash (CONTRIBUTING.md); merge commits and rebase-merge are disabled.
+its commit message, or the push starts them anyway. Merge PRs
+with a merge commit (CONTRIBUTING.md); rebase-merge is disabled.
 
 ## Reading map — load on demand, not preemptively
 - Mapping a calculator output to its underlying equation, source, or unit
